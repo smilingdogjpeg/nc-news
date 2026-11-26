@@ -1,6 +1,7 @@
 const db = require('./db/connection')
 const express = require("express");
 const app = express();
+const endpoints = require("./endpoints.json");
 const getTopics = require(`./controllers/topics.controllers`)
 const { getArticles, getArticleByID, updateVotesByArticleID, updateVotesByCommentID } = require(`./controllers/articles.controllers`)
 const getUsers = require(`./controllers/users.controllers`)
@@ -8,8 +9,13 @@ const { getCommentsByArticleID, addCommentToArticle, deleteComment } = require(`
 const cors = require(`cors`)
 
 app.use(cors())
-app.use("/api", express.static("public"))
+app.use(express.static("public"))
 app.use(express.json())
+
+
+app.get("/api", (req, res) => {
+    res.status(200).send({ endpoints });
+});
 
 app.get(`/api/topics`, getTopics)
 app.get(`/api/articles`, getArticles)
