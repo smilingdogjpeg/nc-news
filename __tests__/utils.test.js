@@ -2,7 +2,7 @@ const {
   convertTimestampToDate, createLookupRef
 } = require("../db/seeds/utils");
 
-describe.skip("convertTimestampToDate", () => {
+describe("convertTimestampToDate", () => {
   test("returns a new object", () => {
     const timestamp = 1557572706232;
     const input = { created_at: timestamp };
@@ -36,6 +36,13 @@ describe.skip("convertTimestampToDate", () => {
     const expected = { key: "value" };
     expect(result).toEqual(expected);
   });
+  test("returns result that is not the same object as 'input'", () => {
+    const timestamp = 1557572706232;
+    const input = { timestamp };
+    const result = convertTimestampToDate(input);
+    expect(result).not.toBe(input);
+    expect(result).toBeObject();
+  })
 });
 
 describe("createLookupRef", () => {
