@@ -45,7 +45,7 @@ const fetchArticles = (sort_by = "created_at", order = "DESC") => {
 const fetchArticleByID = (article_id) => {
     return db.query(`SELECT articles.*, COUNT(comments.comment_id)::int AS comment_count
                      FROM articles
-                              LEFT JOIN comments ON comments.article_id = articles.article_id
+                     LEFT JOIN comments ON comments.article_id = articles.article_id
                      WHERE articles.article_id = $1
                      GROUP BY articles.article_id;`,
         [article_id]).then(({ rows }) => {
@@ -60,7 +60,7 @@ const fetchArticleByID = (article_id) => {
 const updateArticleVoteCount = (article_id, inc_vote) => {
     return db.query(`UPDATE articles SET votes = votes + $2
                      WHERE article_id = $1
-                         RETURNING *`, [article_id, inc_vote ?? 0])
+                     RETURNING *`, [article_id, inc_vote ?? 0])
         .then(({ rows }) => {
             if (rows.length === 0) {
                 return Promise.reject({ status: 404, msg: "Article Not Found" })
@@ -79,5 +79,16 @@ const updateCommentVoteCount = (comment_id, inc_vote) => {
         })
 }
 
+const checkArticleExists = (article_id) => {
+    return db.query(`SELECT article_id
+                    FROM articles
+                    WHERE article_id = $1;`,
+            [article_id]).then(({ rows }) => {
+                if (rows.length === 0) {
+                    return Promise.reject({ status: 404, msg: "Article Not Found" })
+                }
+    })
+}
 
-module.exports = { fetchArticles, fetchArticleByID, updateArticleVoteCount, updateCommentVoteCount }
+
+module.exports = { fetchArticles, fetchArticleByID, updateArticleVoteCount, updateCommentVoteCount, checkArticleExists }

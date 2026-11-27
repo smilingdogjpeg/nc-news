@@ -1,8 +1,10 @@
 const { fetchCommentsByArticleID, newComment, removeComment } = require(`../models/comments.models`)
+const { checkArticleExists } = require(`../models/articles.models`)
 
 const getCommentsByArticleID = (req, res, next) => {
     const { article_id } = req.params
-    fetchCommentsByArticleID(article_id).then((comments) => {
+    Promise.all([fetchCommentsByArticleID(article_id), checkArticleExists(article_id)])
+        .then(([comments]) => {
         res.status(200).send({ comments })
     })
         .catch(next)

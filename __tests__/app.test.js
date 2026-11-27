@@ -310,7 +310,7 @@ describe("PATCH /api/articles/:article_id", () => {
   });
 });
 
-describe.skip("GET /api/articles/:article_id/comments", () => {
+describe("GET /api/articles/:article_id/comments", () => {
   test("200: responds with the article's comments, most recent first", () => {
     return request(app)
       .get("/api/articles/1/comments")
