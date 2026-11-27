@@ -59,11 +59,13 @@ const fetchArticleByID = (article_id) => {
 
 const updateArticleVoteCount = (article_id, inc_vote) => {
     return db.query(`UPDATE articles SET votes = votes + $2
-                    WHERE article_id = $1
-                    RETURNING *`, [article_id, inc_vote])
+                     WHERE article_id = $1
+                         RETURNING *`, [article_id, inc_vote ?? 0])
         .then(({ rows }) => {
-            const article = rows[0]
-            return article
+            if (rows.length === 0) {
+                return Promise.reject({ status: 404, msg: "Article Not Found" })
+            }
+            return rows[0]
         })
 }
 

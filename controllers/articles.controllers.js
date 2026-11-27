@@ -19,8 +19,8 @@ const getArticleByID = (req, res, next) => {
 const updateVotesByArticleID = (req, res, next) => {
     const { article_id } = req.params
     const { inc_votes } = req.body
-    return updateArticleVoteCount(article_id, inc_votes).then((updatedArticle) => {
-        res.status(200).send({ updatedArticle })
+    return updateArticleVoteCount(article_id, inc_votes).then((article) => {
+        res.status(200).send({ article })
     })
         .catch(next)
 }

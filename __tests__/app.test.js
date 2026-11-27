@@ -250,7 +250,7 @@ describe("GET /api/articles/:article_id", () => {
   });
 });
 
-describe.skip("PATCH /api/articles/:article_id", () => {
+describe("PATCH /api/articles/:article_id", () => {
   test("200: increments votes and responds with the updated article", () => {
     return request(app)
       .patch("/api/articles/1")
