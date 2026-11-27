@@ -203,7 +203,7 @@ describe("GET /api/articles", () => {
 });
 
 describe("GET /api/articles/:article_id", () => {
-  test.skip("200: responds with the requested article, including body and comment_count", () => {
+  test("200: responds with the requested article, including body and comment_count", () => {
     return request(app)
       .get("/api/articles/1")
       .expect(200)
@@ -222,7 +222,7 @@ describe("GET /api/articles/:article_id", () => {
       });
   });
 
-  test.skip("200: comment_count is 0 for an article with no comments", () => {
+  test("200: comment_count is 0 for an article with no comments", () => {
     return request(app)
       .get("/api/articles/2")
       .expect(200)
