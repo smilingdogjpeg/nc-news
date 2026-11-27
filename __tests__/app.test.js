@@ -354,7 +354,7 @@ describe("GET /api/articles/:article_id/comments", () => {
   });
 });
 
-describe.skip("POST /api/articles/:article_id/comments", () => {
+describe("POST /api/articles/:article_id/comments", () => {
   test("201: responds with the newly created comment", () => {
     return request(app)
       .post("/api/articles/1/comments")

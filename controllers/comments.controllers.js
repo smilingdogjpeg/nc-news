@@ -12,19 +12,13 @@ const getCommentsByArticleID = (req, res, next) => {
 
 const addCommentToArticle = (req, res, next) => {
   const { article_id } = req.params;
-  const { author, body } = req.body;
+  const { username, body } = req.body;
 
-
-  return newComment(article_id, author, body)
-    .then((newComment) => {
-      res.status(201).send({ newComment });
+  return newComment(article_id, username, body)
+    .then((comment) => {
+      res.status(201).send({ comment });
     })
-    .catch((err) => {
-      if (err.code === "23503") {
-        return res.status(400).send({ msg: "Author must be a registered user" });
-      }
-      next(err);
-    });
+    .catch(next);
 };
 
 const deleteComment = (req, res, next) => {
