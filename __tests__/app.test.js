@@ -424,7 +424,7 @@ describe("POST /api/articles/:article_id/comments", () => {
   });
 });
 
-describe.skip("PATCH /api/comments/:comment_id", () => {
+describe("PATCH /api/comments/:comment_id", () => {
   test("200: updates votes and responds with the updated comment", () => {
     return request(app)
       .patch("/api/comments/1")

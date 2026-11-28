@@ -3,9 +3,9 @@ const express = require("express");
 const app = express();
 const endpoints = require("./endpoints.json");
 const getTopics = require(`./controllers/topics.controllers`)
-const { getArticles, getArticleByID, updateVotesByArticleID, updateVotesByCommentID } = require(`./controllers/articles.controllers`)
+const { getArticles, getArticleByID, updateVotesByArticleID } = require(`./controllers/articles.controllers`)
 const getUsers = require(`./controllers/users.controllers`)
-const { getCommentsByArticleID, addCommentToArticle, deleteComment } = require(`./controllers/comments.controllers`)
+const { getCommentsByArticleID, addCommentToArticle, updateVotesByCommentID, deleteComment } = require(`./controllers/comments.controllers`)
 const cors = require(`cors`)
 
 app.use(cors())

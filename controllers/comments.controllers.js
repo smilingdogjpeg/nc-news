@@ -1,4 +1,4 @@
-const { fetchCommentsByArticleID, newComment, removeComment } = require(`../models/comments.models`)
+const { fetchCommentsByArticleID, newComment, updateCommentVoteCount, removeComment } = require(`../models/comments.models`)
 const { checkArticleExists } = require(`../models/articles.models`)
 
 const getCommentsByArticleID = (req, res, next) => {
@@ -21,6 +21,15 @@ const addCommentToArticle = (req, res, next) => {
     .catch(next);
 };
 
+const updateVotesByCommentID = (req, res, next) => {
+    const { comment_id } = req.params
+    const { inc_votes } = req.body
+    return updateCommentVoteCount(comment_id, inc_votes).then((comment) => {
+        res.status(200).send({ comment })
+    })
+        .catch(next)
+}
+
 const deleteComment = (req, res, next) => {
     const { comment_id } = req.params
     removeComment(comment_id)
@@ -33,4 +42,4 @@ const deleteComment = (req, res, next) => {
         .catch(next)
 }
 
-module.exports = { getCommentsByArticleID, addCommentToArticle, deleteComment }
+module.exports = { getCommentsByArticleID, addCommentToArticle, updateVotesByCommentID, deleteComment }

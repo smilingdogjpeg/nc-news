@@ -25,14 +25,6 @@ const updateVotesByArticleID = (req, res, next) => {
         .catch(next)
 }
 
-const updateVotesByCommentID = (req, res, next) => {
-    const { comment_id } = req.params
-    const { inc_votes } = req.body
-    return updateCommentVoteCount(comment_id, inc_votes).then((updatedComment) => {
-        res.status(200).send({ updatedComment })
-    })
-        .catch(next)
-}
 
 
-module.exports = { getArticles, getArticleByID, updateVotesByArticleID, updateVotesByCommentID }
+module.exports = { getArticles, getArticleByID, updateVotesByArticleID }

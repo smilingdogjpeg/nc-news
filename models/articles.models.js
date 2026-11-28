@@ -69,16 +69,6 @@ const updateArticleVoteCount = (article_id, inc_vote) => {
         })
 }
 
-const updateCommentVoteCount = (comment_id, inc_vote) => {
-    return db.query(`UPDATE comments SET votes = votes + $2 
-                    WHERE comment_id = $1 
-                    RETURNING *`, [comment_id, inc_vote])
-        .then(({ rows }) => {
-            const comment = rows[0]
-            return comment
-        })
-}
-
 const checkArticleExists = (article_id) => {
     return db.query(`SELECT article_id
                     FROM articles
@@ -91,4 +81,4 @@ const checkArticleExists = (article_id) => {
 }
 
 
-module.exports = { fetchArticles, fetchArticleByID, updateArticleVoteCount, updateCommentVoteCount, checkArticleExists }
+module.exports = { fetchArticles, fetchArticleByID, updateArticleVoteCount, checkArticleExists }

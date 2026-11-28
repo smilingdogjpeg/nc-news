@@ -9,7 +9,6 @@ const fetchCommentsByArticleID = (article_id) => {
         [article_id]).then(({ rows }) => {
             return rows
         })
-
 }
 
 const newComment = (article_id, username, body) => {
@@ -30,6 +29,18 @@ const newComment = (article_id, username, body) => {
         })
 }
 
+const updateCommentVoteCount = (comment_id, inc_vote) => {
+    return db.query(`UPDATE comments SET votes = votes + $2 
+                    WHERE comment_id = $1 
+                    RETURNING *`, [comment_id, inc_vote ?? 0])
+        .then(({ rows }) => {
+            if (rows.length === 0) {
+                return Promise.reject({ status: 404, msg: "Comment Not Found" })
+            }
+            return rows[0]
+        })
+}
+
 const removeComment = (comment_id) => {
     return db.query(`DELETE 
                     FROM comments
@@ -43,4 +54,4 @@ const removeComment = (comment_id) => {
 
 
 
-module.exports = { fetchCommentsByArticleID, newComment, removeComment }
+module.exports = { fetchCommentsByArticleID, newComment, updateCommentVoteCount, removeComment }
