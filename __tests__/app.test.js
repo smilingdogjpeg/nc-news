@@ -450,7 +450,7 @@ describe("PATCH /api/comments/:comment_id", () => {
   });
 });
 
-describe.skip("DELETE /api/comments/:comment_id", () => {
+describe("DELETE /api/comments/:comment_id", () => {
   test("204: deletes the comment and responds with no body", () => {
     return request(app)
       .delete("/api/comments/1")

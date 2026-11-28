@@ -35,7 +35,7 @@ const deleteComment = (req, res, next) => {
     removeComment(comment_id)
         .then((deletedComment) => {
             if (!deletedComment) {
-                return res.status(404).send({ msg: "Comment not found" });
+                return res.status(404).send({ msg: "Comment Not Found" });
             }
             res.status(204).send()
         })
