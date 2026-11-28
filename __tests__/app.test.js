@@ -169,7 +169,7 @@ describe("GET /api/articles", () => {
     });
   });
 
-  describe.skip("topic filter", () => {
+  describe("topic filter", () => {
     test("200: returns only articles with the given topic", () => {
       return request(app)
         .get("/api/articles?topic=mitch")

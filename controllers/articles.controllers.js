@@ -1,11 +1,19 @@
-const { fetchArticles, fetchArticleByID, updateArticleVoteCount, updateCommentVoteCount, orderAndSort } = require(`../models/articles.models`)
+const { fetchArticles, fetchArticleByID, updateArticleVoteCount } = require(`../models/articles.models`)
+const { checkTopicExists } = require(`../models/topics.models`)
 
 const getArticles = (req, res, next) => {
-    const { sort_by, order } = req.query;
-    fetchArticles(sort_by, order).then((articles) => {
-        res.status(200).send({ articles })
-    })
-    .catch(next);
+    const { sort_by, order, topic } = req.query;
+
+    const promises = [fetchArticles(sort_by, order, topic)];
+    if (topic) {
+        promises.push(checkTopicExists(topic));
+    }
+
+    Promise.all(promises)
+        .then(([articles]) => {
+            res.status(200).send({ articles });
+        })
+        .catch(next);
 }
 
 const getArticleByID = (req, res, next) => {

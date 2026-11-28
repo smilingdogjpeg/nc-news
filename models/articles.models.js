@@ -1,6 +1,6 @@
 const db = require(`../db/connection`)
 
-const fetchArticles = (sort_by = "created_at", order = "DESC") => {
+const fetchArticles = (sort_by = "created_at", order = "DESC", topic) => {
   const validSortColumns = [
     "article_id",
     "title",
@@ -19,26 +19,34 @@ const fetchArticles = (sort_by = "created_at", order = "DESC") => {
       return Promise.reject({status: 400, msg: "Invalid order query"});
   }
 
-  // Map sort_by to the appropriate column reference
   const columnMap = {
-    article_id: "articles.article_id",
-    title: "articles.title",
-    topic: "articles.topic",
-    author: "articles.author",
-    created_at: "articles.created_at",
-    votes: "articles.votes",
-    comment_count: "comment_count"
-  };
+        article_id: "articles.article_id",
+        title: "articles.title",
+        topic: "articles.topic",
+        author: "articles.author",
+        created_at: "articles.created_at",
+        votes: "articles.votes",
+        comment_count: "comment_count"
+    };
+
+  const values = [];
+  let whereClause = "";
+
+  if (topic) {
+      values.push(topic);
+      whereClause = "WHERE articles.topic = $1";
+  }
 
   const queryStr = `
     SELECT articles.article_id, articles.title, articles.topic, articles.author, articles.created_at, 
            articles.votes, articles.article_img_url, COUNT(comments.comment_id)::int AS comment_count
     FROM articles
     LEFT JOIN comments ON comments.article_id = articles.article_id
+    ${whereClause}
     GROUP BY articles.article_id
     ORDER BY ${columnMap[sort_by]} ${order};
   `;
-    return db.query(queryStr).then(({ rows: articles }) => {
+    return db.query(queryStr, values).then(({ rows: articles }) => {
         return articles;
   });
 };
