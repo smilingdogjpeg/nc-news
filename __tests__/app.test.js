@@ -100,7 +100,7 @@ describe("GET /api/articles", () => {
       });
   });
 
-  describe.skip("sorting", () => {
+  describe("sorting", () => {
     test("200: defaults to created_at, descending", () => {
       return request(app)
         .get("/api/articles")

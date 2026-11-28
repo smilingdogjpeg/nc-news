@@ -12,8 +12,12 @@ const fetchArticles = (sort_by = "created_at", order = "DESC") => {
   ];
   const validOrders = ["ASC", "DESC"];
 
-  if (!validSortColumns.includes(sort_by)) sort_by = "created_at";
-  if (!validOrders.includes(order.toUpperCase())) order = "DESC";
+  if (!validSortColumns.includes(sort_by)) {
+      return Promise.reject({ status: 400, msg: "Invalid sort_by query" });
+  }
+  if (!validOrders.includes(order.toUpperCase())) {
+      return Promise.reject({status: 400, msg: "Invalid order query"});
+  }
 
   // Map sort_by to the appropriate column reference
   const columnMap = {
@@ -23,7 +27,7 @@ const fetchArticles = (sort_by = "created_at", order = "DESC") => {
     author: "articles.author",
     created_at: "articles.created_at",
     votes: "articles.votes",
-    comment_count: "comment_count" // alias is fine here since we're not using parameterized query
+    comment_count: "comment_count"
   };
 
   const queryStr = `
@@ -34,13 +38,10 @@ const fetchArticles = (sort_by = "created_at", order = "DESC") => {
     GROUP BY articles.article_id
     ORDER BY ${columnMap[sort_by]} ${order};
   `;
-    console.log('Generated SQL:', queryStr);
     return db.query(queryStr).then(({ rows: articles }) => {
-    console.log('First few articles with votes:', articles.slice(0, 3).map(a => ({ id: a.article_id, votes: a.votes })));
-    return articles;
+        return articles;
   });
 };
-
 
 const fetchArticleByID = (article_id) => {
     return db.query(`SELECT articles.*, COUNT(comments.comment_id)::int AS comment_count
