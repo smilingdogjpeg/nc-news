@@ -1,43 +1,109 @@
-<h1>NC News Backend</h1>
+# NC News API
 
-A news aggregation site built to practice full-stack development fundamentals.  Developed using a Node.js framework, using TTD - with testing implemented using Jest and Supertest.  The project includes a RESTful backend API with database integration and a responsive frontend interface.  This practice project is currently unfinished and I intend to add features, as well as improve upon the UI and accessability. </br>
-Frontend repository: https://github.com/smilingdogjpeg/nc-news
+A RESTful API for a Reddit-style news site, built to practise full-stack development fundamentals. Users can read articles by topic, vote on articles and comments, and post or delete comments.
 
+Built with **Node.js, Express and PostgreSQL**, developed test-first (TDD) with **Jest and Supertest**.
 
-<h2>Tech Stack</h2>
-<ul>
-  <li><strong>Frontend: React, CSS, HTML, Vite, Lighthouse</strong></li>
-  <li><strong>Backend: Node.js, Express, PostgreSQL</strong></li>
-</ul>
+- **Live API:** https://nc-news-wq73.onrender.com/api
+  (free hosting, so the first request after a while can take ~30 seconds to wake up)
+- **Frontend repository:** https://github.com/smilingdogjpeg/nc-news-fe
+- **Live site:** https://northcoders-news-online.netlify.app/
 
-<h2>Prerequisites</h2>
-<ul>
-<li>Node.js v24.1.0 or higher</li>
-</ul>
-<h2>API Endpoints</h2>
+## Endpoints
 
-|Endpoint	|Description|
-|:----------- |:----------|
-|GET /api/topics|	Fetch all topics|
-|GET /api/articles|	Fetch all articles|
-|GET /api/articles/article_id|	Fetch article by topic|
-|PATCH /api/articles/article_id|	Amends votes for an article|
-|POST /api/articles/article_id/comments|	Add a comment to an article|
+`GET /api` returns full documentation for every endpoint as JSON (see [`endpoints.json`](./endpoints.json)).
 
-<h2>To run locally...</h2>
+| Method | Endpoint | Description |
+| :-- | :-- | :-- |
+| GET | `/api` | Documentation for every endpoint |
+| GET | `/api/topics` | All topics |
+| GET | `/api/users` | All users |
+| GET | `/api/articles` | All articles, each with a `comment_count`. Queries: `topic`, `sort_by`, `order` |
+| GET | `/api/articles/:article_id` | A single article, including its `body` and `comment_count` |
+| PATCH | `/api/articles/:article_id` | Change an article's votes: `{ "inc_votes": 1 }` |
+| GET | `/api/articles/:article_id/comments` | An article's comments, newest first |
+| POST | `/api/articles/:article_id/comments` | Add a comment: `{ "username": "...", "body": "..." }` |
+| PATCH | `/api/comments/:comment_id` | Change a comment's votes: `{ "inc_votes": -1 }` |
+| DELETE | `/api/comments/:comment_id` | Delete a comment (responds 204 with no body) |
 
-<ol>
-<li>Clone the repository</li>
-<li>Install dependencies</li>
-<li>Create environment variables
-To create required environment variables:
+### Queries for `GET /api/articles`
 
-- Create 2 files in the root directory: ".env.test" and ".env.development".
-- To connect to each database locally, add the following values to .env.test and .env.development respectively:
-    PGDATABASE=nc_news_test, PGDATABASE=nc_news
+| Query | Values | Default |
+| :-- | :-- | :-- |
+| `topic` | any existing topic slug, e.g. `mitch` | all topics |
+| `sort_by` | `article_id`, `title`, `topic`, `author`, `created_at`, `votes`, `comment_count` | `created_at` |
+| `order` | `asc`, `desc` | `desc` |
 
-<strong>NOTE:</strong> This information would normally be secure.</li>
-<li>Run the setup script to create the databases using "npm run setup-dbs"</li>
-<li>Seed the databases </li>
+### Errors
 
-</ol>
+Errors respond with a JSON body of `{ "msg": "..." }`:
+
+- **400 Bad Request:** the request is malformed, e.g. `/api/articles/two`, `{ "inc_votes": "cat" }`, a missing comment `body`, or an unknown `sort_by` / `order`.
+- **404 Not Found:** the request is well-formed but the thing doesn't exist, e.g. `/api/articles/1000`, `?topic=not-a-topic`, an unknown username, or a route that doesn't exist.
+
+## Running it locally
+
+**Requirements:** Node.js v20 or higher (developed on v24) and PostgreSQL 14 or higher.
+
+1. **Clone and install:**
+   ```bash
+   git clone https://github.com/smilingdogjpeg/nc-news.git
+   cd nc-news
+   npm install
+   ```
+
+2. **Create two environment files** in the project root. They are gitignored, so they are never committed:
+   ```bash
+   # .env.development
+   PGDATABASE=nc_news
+
+   # .env.test
+   PGDATABASE=nc_news_test
+   ```
+   If your Postgres user has a password (common on Linux), add `PGPASSWORD=your-password` to both files.
+
+3. **Create and seed the databases:**
+   ```bash
+   npm run setup-dbs   # creates nc_news and nc_news_test
+   npm run seed        # fills nc_news with development data
+   ```
+
+4. **Run the tests, or start the server:**
+   ```bash
+   npm test            # runs against nc_news_test, reseeded before each test
+   npm start           # API at http://localhost:9090/api
+   ```
+
+### How environments work
+
+`db/connection.js` chooses the database from `NODE_ENV`:
+
+| `NODE_ENV` | Set by | Database |
+| :-- | :-- | :-- |
+| `test` | Jest, automatically | `PGDATABASE` from `.env.test` |
+| `development` (default) | nothing set | `PGDATABASE` from `.env.development` |
+| `production` | the host (Render) | `DATABASE_URL` from the host's settings |
+
+If neither `PGDATABASE` nor `DATABASE_URL` is set, the app refuses to start instead of connecting to an unexpected database.
+
+## Revisiting this project
+
+I built this API on the Northcoders bootcamp in 2025 and came back to it recently to refresh my knowldge by applying tutor feedback.
+
+The test suite looked green, but a stray `describe.only` meant only 3 of my 20 tests were actually running, and a typo'd URL (/api/aritcles) meant three 404 tests hit the catch-all route instead of the endpoint, incorrectly passing their tests. I wrote tests covering every item in the feedback first, then fixed each endpoint until they passed. Along the way I:
+
+- added error-handling middleware, so missing resources return a 404 instead of a 500;
+- added a topic filter, `comment_count` on single articles, and validation for queries and request bodies;
+- used the git history to understand inherited code before changing it, e.g. a duplicate database pool left over from the project template;
+- removed dead code and leftover debug logging.
+
+## How I built this
+
+I wrote the original project on the Northcoders course, starting from their template. Alongside using Claude to quiz me on the fundamentals, I worked through tutor feedback and wrote the test specification and this documentation draft, and I wrote the fixes to the API myself, test by test.
+
+## Tech stack
+
+- **Runtime and framework:** Node.js, Express
+- **Database:** PostgreSQL, using `pg` and `pg-format`
+- **Testing:** Jest, Supertest, jest-sorted
+- **Hosting:** Render (API) and a hosted PostgreSQL database
