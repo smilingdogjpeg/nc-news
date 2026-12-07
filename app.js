@@ -1,15 +1,21 @@
 const db = require('./db/connection')
 const express = require("express");
 const app = express();
+const endpoints = require("./endpoints.json");
 const getTopics = require(`./controllers/topics.controllers`)
-const { getArticles, getArticleByID, updateVotesByArticleID, updateVotesByCommentID } = require(`./controllers/articles.controllers`)
+const { getArticles, getArticleByID, updateVotesByArticleID } = require(`./controllers/articles.controllers`)
 const getUsers = require(`./controllers/users.controllers`)
-const { getCommentsByArticleID, addCommentToArticle, deleteComment } = require(`./controllers/comments.controllers`)
+const { getCommentsByArticleID, addCommentToArticle, updateVotesByCommentID, deleteComment } = require(`./controllers/comments.controllers`)
 const cors = require(`cors`)
 
 app.use(cors())
-app.use("/api", express.static("public"))
+app.use(express.static("public"))
 app.use(express.json())
+
+
+app.get("/api", (req, res) => {
+    res.status(200).send({ endpoints });
+});
 
 app.get(`/api/topics`, getTopics)
 app.get(`/api/articles`, getArticles)
@@ -38,6 +44,15 @@ app.use((err, req, res, next) => {
 })
 
 app.use((err, req, res, next) => {
+    if (err.status && err.msg) {
+        res.status(err.status).send({ msg: err.msg })
+    } else {
+        next(err)
+    }
+})
+
+app.use((err, req, res, next) => {
+    console.error(err);
     res.status(500).send({ msg: "internal server error" })
 })
 
