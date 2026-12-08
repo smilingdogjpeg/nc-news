@@ -1,183 +1,77 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NC News API</title>
+    <meta name="description" content="Documentation for the NC News REST API: articles, topics, users, comments and votes.">
+    <link rel="stylesheet" href="/style.css">
 </head>
-
 <body>
-    <header>
-        <h1>Welcome to the NC News API information superhighway(alleyway)!</h1>
-      
+<header class="hero">
+    <div class="wrap">
+        <p class="eyebrow">REST API · Node.js · Express · PostgreSQL</p>
+        <h1>NC News API</h1>
+        <p class="lede">The backend for a Reddit-style news site: articles, topics, users, comments and votes, served as JSON.</p>
+        <nav class="links" aria-label="Project links">
+            <a href="https://northcoders-news-online.netlify.app/">Live site</a>
+            <a href="https://github.com/smilingdogjpeg/nc-news">Backend code</a>
+            <a href="https://github.com/smilingdogjpeg/nc-news-fe">Frontend code</a>
+            <a href="/api">Raw JSON docs</a>
+        </nav>
+    </div>
+</header>
 
+<main class="wrap">
+    <section aria-labelledby="start-heading">
+        <h2 id="start-heading">Getting started</h2>
+        <p>All endpoints live under this base URL and return JSON:</p>
+        <pre class="code"><code id="base-url">/api</code></pre>
+        <p>For example, to fetch coding articles with the most-voted first:</p>
+        <pre class="code"><code id="example-curl">curl "/api/articles?topic=coding&amp;sort_by=votes"</code></pre>
+        <p class="note">The API runs on a free hosting tier, so the first request after a quiet period can take around 30 seconds while the server wakes up.</p>
+    </section>
 
-        <h2>The NC News Database - A RESTful API for a news articles database.<br />
-            What's it all about? Allow me to explain...</h2>
-    </header>
-    <main>
-        <section>
-            <span title="No cat mascot here, sorry"><img src="./pics/Math_Lady_meme.jpg"
-                    alt="classic meme of confused looking lady from a tv show overlayed with mathematic symbols" /></span>
-        </section>
-        <section>
+    <section aria-labelledby="endpoints-heading">
+        <h2 id="endpoints-heading">Endpoints</h2>
+        <p>This list is generated from <a href="/api"><code>GET /api</code></a>, so it always matches what the API serves.</p>
+        <div id="endpoints" aria-live="polite">
+            <p class="status">Loading endpoints…</p>
+        </div>
+    </section>
 
-            <h3>What's inside?!<br />
-                The data itself can be broken down into the following categories:</h3>
-            <ul>
-                <li>Topics</li>
-                <li>Articles</li>
-                <li>Users</li>
-                <li>Comments</li>
-            </ul>
-        </section>
-        <section>
-            <h3>What can it do?!<br />
-                Methods of Database Interaction</h3>
-            <p>Currently, information within the database can be accessed, added to, modified, and deleted.<br />
-                This is done using HTTP methods, which allow you to send and retrieve data to and from the server.<br />
-                Let's take a look at these different methods...</p>
-            <ol>
-                <li><b>GET /api/topics </b><br />
-                    <b>Description:</b><br />
-                    Retrieves a list of all topics available.<br />
-                    <b>Response:</b> <br />
-                    An array of topic objects.<br />
-                    <b>Example:</b> {<br />
-                    "slug": "football",<br />
-                    "description": "Footie!"<br />
-                    }
-                </li>
-                <br>
-                <li><b>GET /api/articles</b> <br />
-                    <b>Description:</b><br />
-                    Fetches a list of all articles available.<br />
-                    <b>Response:</b> <br />
-                    Array of article objects.<br />
-                    <b>Example:</b> {<br />
-                    "title": "Seafood substitutions are increasing",<br />
-                    "topic": "cooking",<br />
-                    "author": "weegembump",<br />
-                    "created_at": "2018-05-30T15:59:13.341Z",<br />
-                    "votes": 0,<br />
-                    "comment_count": 6<br />
-                    }
-                </li>
-                <br>
-                <li><b>GET /api/users</b><br />
-                    <b>Description:</b><br />
-                    Retrieves all users in the database.<br />
-                    <b>Response:</b><br />
-                    Array of user objects.<br />
-                    <b>Example:</b> {<br />
-                    "username": "butter_bridge",<br />
-                    "name": "jonny",<br />
-                    "avatar_url": ""<br />
-                    }
-                </li>
-                <br>
-                <li><b>GET /api/articles/:article_id</b><br />
-                    <b>Description:</b><br />
-                    Returns a specific article by its article_id.<br />
-                    <b>Response:</b> <br />
-                    An article object.<br />
-                    <b>Example:</b> {<br />
-                    "title": "Living in the shadow of a great man",<br />
-                    "topic": "mitch",<br />
-                    "author": "butter_bridge",<br />
-                    "body": "I find this existence challenging",<br />
-                    "created_at": "2020-07-09T20:11:00.000Z",<br />
-                    "votes": 100,<br />
-                    "article_img_url": ""<br />
-                    }
-                </li>
-                <br>
-                <li><b>GET /api/articles/:article_id/comments</b><br />
-                    <b>Description:</b><br />
-                    Fetches all comments for the specified article ID.<br />
-                    <b>Response:</b> <br />
-                    Array of comment objects.<br />
-                    <b>Example:</b>{<br />
-                    "comment_id": 89,<br />
-                    "article_id": 1,<br />
-                    "body": "Esse et expedita harum non. Voluptatibus commodi voluptatem. <br />
-                    Minima velit suscipit numquam ea. <br />
-                    Id vitae debitis aut incidunt odio quo quam possimus ipsum.",<br />
-                    "votes": 2,<br />
-                    "author": "cooljmessy",<br />
-                    "created_at": "2020-10-24T06:08:00.000Z"<br />
-                    }
-                </li>
-                <br>
-                <li><b>POST /api/articles/:article_id/comments</b><br />
-                    <b></b>Description:<br />
-                    Adds a new comment to the specified article.<br />
-                    <b>Request body:</b>{<br />
-                    "username": "example_user",<br />
-                    "body": "This is a comment."<br />
-                    }<br />
-                    <b>Response:</b> <br />
-                    The newly created comment object.<br />
-                    <b>Example:</b> {<br />
-                    "username": "example_user",<br />
-                    "body": "This is a comment."<br />
-                    }
-                </li>
-                <br>
-                <li><b>PATCH /api/articles/:article_id</b><br />
-                    <b>Description:</b><br />
-                    Updates the vote count for a specific article (incrementing or decrementing).<br />
-                    <b>Request body:</b> {<br />
-                    "inc_votes": 1<br />
-                    }<br />
-                    <b>Response:</b><br />
-                    The updated article object with new vote count.<br />
-                    <b>Example:</b> {<br />
-                    "title": "Living in the shadow of a great man",<br />
-                    "topic": "mitch",<br />
-                    "author": "butter_bridge",<br />
-                    "body": "I find this existence challenging",<br />
-                    "created_at": "2020-07-09T20:11:00.000Z",<br />
-                    "votes": 105,<br />
-                    "article_img_url": ""<br />
-                    }
-            </ol>
-            </ul>
-        </section>
-        <section>
-            <style>
-                table,
-                th,
-                td {
-                    border: 1px solid black;
-                }
-            </style>
+    <section aria-labelledby="errors-heading">
+        <h2 id="errors-heading">Errors</h2>
+        <p>Errors respond with a status code and a JSON body of <code>{ "msg": "..." }</code>.</p>
+        <table>
+            <thead>
+            <tr><th scope="col">Status</th><th scope="col">Meaning</th><th scope="col">Examples</th></tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td><span class="pill pill-warn">400</span></td>
+                <td>Bad Request: the request is malformed</td>
+                <td><code>/api/articles/two</code>, <code>{ "inc_votes": "cat" }</code>, a comment with no <code>body</code>, an unknown <code>sort_by</code></td>
+            </tr>
+            <tr>
+                <td><span class="pill pill-warn">404</span></td>
+                <td>Not Found: well-formed, but it doesn't exist</td>
+                <td><code>/api/articles/1000</code>, <code>?topic=not-a-topic</code>, an unknown username, a route that doesn't exist</td>
+            </tr>
+            <tr>
+                <td><span class="pill pill-error">500</span></td>
+                <td>Internal Server Error: something unexpected went wrong</td>
+                <td>Logged on the server; the response never exposes details</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
 
-            <body>
-                <h3>What could go wrong?!<br />
-                    Errors and what they mean.</h3>
-                <table>
-                    <tr>
-                        <th>Status</th>
-                        <th>Reason</th>
-                    </tr>
-                    <tr>
-                        <td>400</td>
-                        <td>Bad Request (e.g., invalid ID format)</td>
-                    </tr>
-                    <tr>
-                        <td>404</td>
-                        <td>Path Not Found (e.g., ID does not exist)</td>
-                    </tr>
-                    <tr>
-                        <td>500</td>
-                        <td>Internal Server Error (you cannot helped, good luck)</td>
-                    </tr>
-                </table>
-        </section>
-    </main>
-    <footer></footer>
+<footer class="wrap footer">
+    <p>Built by <a href="https://github.com/smilingdogjpeg">smilingdogjpeg</a> · tested with Jest and Supertest · hosted on Render and Supabase</p>
+</footer>
+
+<script src="/docs.js"></script>
 </body>
-
 </html>
