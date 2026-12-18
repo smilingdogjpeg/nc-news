@@ -4,7 +4,7 @@ A RESTful API for a Reddit-style news site, built to practise full-stack develop
 
 Built with **Node.js, Express and PostgreSQL**, developed test-first (TDD) with **Jest and Supertest**.
 
-- **Live API:** https://nc-news-wq73.onrender.com/api
+- **Live API:** [https://nc-news-api-aez1.onrender.com](https://nc-news-api-aez1.onrender.com/)
   (free hosting, so the first request after a while can take ~30 seconds to wake up)
 - **Frontend repository:** https://github.com/smilingdogjpeg/nc-news-fe
 - **Live site:** https://northcoders-news-online.netlify.app/
